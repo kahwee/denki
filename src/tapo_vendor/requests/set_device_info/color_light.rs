@@ -160,6 +160,8 @@ impl ColorLightSetDeviceInfoParams {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::LazyLock;
+
     use async_trait::async_trait;
     use tokio::sync::{RwLock, RwLockReadGuard};
 
@@ -189,8 +191,8 @@ mod tests {
     #[async_trait]
     impl HandlerExt for MockHandler {
         async fn get_client(&self) -> RwLockReadGuard<'_, dyn ApiClientExt> {
-            static CLIENT: once_cell::sync::Lazy<RwLock<MockApiClient>> =
-                once_cell::sync::Lazy::new(|| RwLock::new(MockApiClient));
+            static CLIENT: LazyLock<RwLock<MockApiClient>> =
+                LazyLock::new(|| RwLock::new(MockApiClient));
 
             RwLockReadGuard::map(
                 CLIENT.read().await,
