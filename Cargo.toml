@@ -68,7 +68,7 @@ pbkdf2 = { version = "0.13" }
 reqwest = { version = "0.13", features = ["cookies", "json", "rustls"], default-features = false }
 retina = "0.4.22"
 # Retina 0.4.22 constructs HexConfig without the field introduced in 0.4.3.
-pretty-hex = "=0.4.2"
+pretty-hex = "=0.4.3"
 rsa = { version = "0.10.0", features = ["getrandom"] }
 serde_with = { version = "3.20" }
 sha-crypt = { version = "0.6", default-features = false }
