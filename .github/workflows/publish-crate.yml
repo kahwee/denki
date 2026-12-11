@@ -29,7 +29,7 @@ jobs:
           ref: ${{ github.ref_name }}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.15.2'
+          python-version: '3.15.3'
       - name: Validate manifest, lock and tag
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -56,8 +56,8 @@ jobs:
           cargo publish --locked --dry-run --registry crates-io
       - name: Audit locked dependencies before authentication
         run: |
-          if ! cargo audit --version 2>/dev/null | grep -qx 'cargo-audit 0.22.2'; then
-            cargo install cargo-audit --locked --version 0.22.2
+          if ! cargo audit --version 2>/dev/null | grep -qx 'cargo-audit 0.23.0'; then
+            cargo install cargo-audit --locked --version 0.23.0
           fi
           cargo audit
       - name: Record the verified package
@@ -98,7 +98,7 @@ jobs:
     steps:
       # OIDC is job-wide: this fresh runner never checks out or builds source,
       # runs repository scripts or local actions, or restores a repository cache.
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: 1.100.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

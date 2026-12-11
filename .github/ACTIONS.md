@@ -21,12 +21,11 @@ Steps after a group wait for it to finish. Keep prerequisites before the group a
 
 ## Action versions
 
-Verified against upstream stable releases on 2026-10-28; artifact action pins
-were verified on 2026-11-11. Every external action is
+Verified upstream action pins on 2026-12-11. Every external action is
 pinned to the resolved commit SHA; comments name the release. The Rust toolchain
 action is pinned to a commit in upstream `master` history, as required by its
 [pinning guidance](https://github.com/dtolnay/rust-toolchain#choice-of-full-length-commit-sha). The explicit
-`toolchain` input selects Rust 1.100.1. Python setup selects 3.15.2; the script
+`toolchain` input selects Rust 1.100.1. Python setup selects 3.15.3; the script
 guards, rendering/docs fixtures and browser checks were verified before migration.
 
 ### Active workflows and composite actions
@@ -40,7 +39,7 @@ guards, rendering/docs fixtures and browser checks were verified before migratio
 | [actions/deploy-pages](https://github.com/actions/deploy-pages) | [v5.0.1](https://github.com/actions/deploy-pages/releases/tag/v5.0.1) | `368f82528645a54fb793d4d04e342629a3f51346` |
 | [actions/setup-python](https://github.com/actions/setup-python) | [v7.1.0](https://github.com/actions/setup-python/releases/tag/v7.1.0) | `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` |
 | [actions/upload-pages-artifact](https://github.com/actions/upload-pages-artifact) | [v5.0.0](https://github.com/actions/upload-pages-artifact/releases/tag/v5.0.0) | `fc324d3547104276b827a68afc52ff2a11cc49c9` |
-| [dtolnay/rust-toolchain](https://github.com/dtolnay/rust-toolchain) | [master](https://github.com/dtolnay/rust-toolchain/commit/683b588c487a69d01f6c6ddf40f036ff682cc2c8) | `683b588c487a69d01f6c6ddf40f036ff682cc2c8` |
+| [dtolnay/rust-toolchain](https://github.com/dtolnay/rust-toolchain) | [master](https://github.com/dtolnay/rust-toolchain/commit/d915a31d3cb64096b97269d1c7dd6373c82e7d31) | `d915a31d3cb64096b97269d1c7dd6373c82e7d31` |
 | [rust-lang/crates-io-auth-action](https://github.com/rust-lang/crates-io-auth-action) | [v1.0.6](https://github.com/rust-lang/crates-io-auth-action/releases/tag/v1.0.6) | `3268eb413133e2960fa4ae0e963ca76380c54cd9` |
 
 ### Registry authentication and remaining proposal

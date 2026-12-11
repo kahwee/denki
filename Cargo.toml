@@ -45,7 +45,7 @@ rand = "0.10.4"
 base64 = "0.23.1"
 
 toml = "1.2.3"
-if-addrs = "0.15.0"
+if-addrs = "0.16.0"
 rpassword = "7.5.5"
 tempfile = "3.27.0"
 # The bounded Auto Tapo implementation is bundled in src/tapo_vendor.

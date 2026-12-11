@@ -44,7 +44,7 @@ and member count to 4096. Extraction creates ordinary files without honoring
 archive ownership or executable bits.
 
 Only then does the [official authentication action](https://github.com/rust-lang/crates-io-auth-action)
-request a short-lived credential. The final command uses explicit Rust 1.99.1,
+request a short-lived credential. The final command uses explicit Rust 1.100.1,
 `--no-verify --locked --registry crates-io`, an empty isolated `CARGO_HOME` and a
 clean working directory outside the extracted source. Packaged build scripts,
 `.cargo` configuration and toolchain overrides cannot execute in this job. OIDC

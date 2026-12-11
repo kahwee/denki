@@ -296,7 +296,7 @@ class PublishingBoundaryTests(unittest.TestCase):
         publish = WORKFLOW.split('  publish:\n', 1)[1]
         uses = re.findall(r'^\s+uses: (.+)$|^\s+- uses: (.+)$', publish, re.MULTILINE)
         self.assertEqual([a or b for a, b in uses], [
-            'dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master',
+            'dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master',
             'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2',
             'rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6',
         ])

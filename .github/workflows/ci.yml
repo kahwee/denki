@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.15.2"
+          python-version: "3.15.3"
       - name: Test release metadata guard
         run: |
           python3 scripts/test_check_release.py -v
@@ -66,8 +66,8 @@ jobs:
       - uses: ./.github/actions/setup-rust
       - name: Install pinned audit tool when needed
         run: |
-          if ! cargo audit --version 2>/dev/null | grep -qx 'cargo-audit 0.22.2'; then
-            cargo install cargo-audit --locked --version 0.22.2
+          if ! cargo audit --version 2>/dev/null | grep -qx 'cargo-audit 0.23.0'; then
+            cargo install cargo-audit --locked --version 0.23.0
           fi
       - run: cargo audit
 
