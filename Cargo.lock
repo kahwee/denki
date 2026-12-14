@@ -702,7 +702,7 @@ dependencies = [
  "md-5 0.11.0",
  "p256",
  "pbkdf2",
- "pretty-hex",
+ "pretty-hex 0.5.2",
  "proptest",
  "rand 0.10.5",
  "reqwest",
@@ -1998,6 +1998,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9a65843dfefbafd3c879c683306959a6de478443ffe9c9adf02f5976432402d7"
 
 [[package]]
+name = "pretty-hex"
+version = "0.5.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2284cd4c0f580ef4c64752fbb02e505645c9c586cb3cedec7643fcd54a69c16e"
+
+[[package]]
 name = "primefield"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2350,7 +2356,7 @@ dependencies = [
  "log",
  "memchr",
  "pin-project",
- "pretty-hex",
+ "pretty-hex 0.4.2",
  "rand 0.8.8",
  "sdp-types",
  "smallvec",
