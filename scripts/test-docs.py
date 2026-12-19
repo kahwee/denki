@@ -60,7 +60,7 @@ try:
         page.goto(origin + '/getting-started.html')
         first = page.locator('pre').first
         first.locator('button').click()
-        assert page.evaluate('navigator.clipboard.readText()') == first.locator('code').inner_text()
+        assert page.evaluate('navigator.clipboard.readText()').replace('\r\n', '\n') == first.locator('code').inner_text()
         # A denied clipboard still selects the text for manual copying.
         page.evaluate("Object.defineProperty(navigator, 'clipboard', {value: {writeText: () => Promise.reject(new Error('denied'))}})")
         first.locator('button').click()
