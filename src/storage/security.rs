@@ -1,6 +1,8 @@
 //! Configuration trust boundary. Other local accounts must not be able to replace
-//! inputs or lock sidecars. Same-UID processes and root remain trusted.
-use anyhow::{Context, Result};
+//! inputs or lock sidecars. The same OS identity and administrators remain trusted.
+#[cfg(not(windows))]
+use anyhow::Context;
+use anyhow::Result;
 use std::fs::{File, OpenOptions};
 use std::io::Read;
 use std::path::Path;
@@ -8,9 +10,13 @@ use std::path::Path;
 fn unsafe_config() -> anyhow::Error {
     crate::error::error(
         "unsafe_configuration",
-        "Unsafe configuration ownership, permissions, file type, or symbolic link. Keep Denki's directory private (0700), credentials private (0600), and remove group/other write access from its registry and parent directories.",
+        "Unsafe configuration ownership, permissions, file type, or link. Keep Denki's directory private (0700 on Unix or a protected current-user DACL on Windows), credentials private, and remove lower-trust write access from its registry and parent directories.",
     )
 }
+
+#[cfg(windows)]
+#[path = "windows.rs"]
+mod windows;
 
 #[cfg(unix)]
 fn directory(path: &Path, create: bool, depth: usize) -> Result<bool> {
@@ -59,6 +65,11 @@ fn directory(path: &Path, create: bool, depth: usize) -> Result<bool> {
 }
 
 pub(super) fn parent(path: &Path, create: bool) -> Result<bool> {
+    #[cfg(windows)]
+    {
+        return windows::parent(path, create);
+    }
+    #[cfg(not(windows))]
     let parent = path.parent().context("Configuration path has no parent")?;
     #[cfg(unix)]
     {
@@ -75,15 +86,12 @@ pub(super) fn parent(path: &Path, create: bool) -> Result<bool> {
             return Err(unsafe_config());
         }
     }
-    #[cfg(not(unix))]
+    #[cfg(not(any(unix, windows)))]
     {
-        if create {
-            std::fs::create_dir_all(parent)?;
-        }
-        if !parent.exists() {
-            return Ok(false);
-        }
+        let _ = (parent, create);
+        return Err(unsafe_config());
     }
+    #[allow(unreachable_code)]
     Ok(true)
 }
 
@@ -95,7 +103,9 @@ pub(super) fn options(options: &mut OpenOptions) {
             (rustix::fs::OFlags::NOFOLLOW | rustix::fs::OFlags::NONBLOCK).bits() as i32,
         );
     }
-    #[cfg(not(unix))]
+    #[cfg(windows)]
+    windows::options(options);
+    #[cfg(not(any(unix, windows)))]
     let _ = options;
 }
 
@@ -115,9 +125,21 @@ pub(super) fn validate_file(file: &File, private: bool) -> Result<()> {
             return Err(unsafe_config());
         }
     }
-    #[cfg(not(unix))]
-    let _ = private;
+    #[cfg(windows)]
+    windows::validate_file(file, private)?;
+    #[cfg(not(any(unix, windows)))]
+    return Err(unsafe_config());
     Ok(())
+}
+
+pub(super) fn prepare_file(path: &Path, file: &File, private: bool) -> Result<()> {
+    #[cfg(windows)]
+    {
+        return windows::prepare_file(path, file, private);
+    }
+    #[cfg(not(windows))]
+    let _ = path;
+    validate_file(file, private)
 }
 
 /// Check the opened object, then read a bounded amount from that same descriptor.
@@ -229,5 +251,47 @@ mod tests {
             0o700
         );
         assert_eq!(read(&path, false, 100).unwrap().unwrap(), "{}");
+    }
+}
+
+#[cfg(all(test, windows))]
+mod windows_tests {
+    use super::*;
+
+    #[test]
+    fn created_storage_is_protected_without_blocking_normal_reads() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("denki/credentials.json");
+        super::super::atomic_write(&path, b"synthetic-secret").unwrap();
+        windows::validate_canonical_directory(path.parent().unwrap()).unwrap();
+        windows::validate_canonical_file(&path).unwrap();
+        assert_eq!(read(&path, true, 100).unwrap().unwrap(), "synthetic-secret");
+    }
+
+    #[test]
+    fn permissive_parent_is_rejected_before_replacing_credentials() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("denki/credentials.json");
+        super::super::atomic_write(&path, b"original").unwrap();
+        windows::make_permissive_directory(path.parent().unwrap()).unwrap();
+        let error = super::super::atomic_write(&path, b"changed").unwrap_err();
+        assert_eq!(crate::error::code(&error), "unsafe_configuration");
+        assert_eq!(std::fs::read(&path).unwrap(), b"original");
+    }
+
+    #[test]
+    fn writable_registry_is_rejected_and_lock_sidecars_are_protected() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("denki/hosts.json");
+        super::super::atomic_write(&path, b"{}").unwrap();
+        windows::make_permissive_file(&path).unwrap();
+        let error = read(&path, false, 100).unwrap_err();
+        assert_eq!(crate::error::code(&error), "unsafe_configuration");
+
+        let lock_path = root.path().join("private/hosts.json");
+        drop(super::super::FileLock::acquire(&lock_path).unwrap());
+        let mut sidecar = lock_path.into_os_string();
+        sidecar.push(".lock");
+        windows::validate_canonical_file(Path::new(&sidecar)).unwrap();
     }
 }

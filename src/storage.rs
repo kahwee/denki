@@ -23,7 +23,7 @@ impl FileLock {
         let file = options
             .open(Path::new(&name))
             .context("Could not open configuration lock")?;
-        security::validate_file(&file, false)?;
+        security::prepare_file(Path::new(&name), &file, false)?;
         file.lock().context("Could not lock configuration")?;
         Ok(Self { _file: file })
     }
@@ -39,14 +39,15 @@ pub(crate) fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
 fn atomic_write_with(path: &Path, write: impl FnOnce(&mut File) -> Result<()>) -> Result<()> {
     let parent = path.parent().context("Configuration path has no parent")?;
     security::parent(path, true)?;
-    // tempfile creates with mode 0600 on Unix, before any secret is written.
-    // Same-directory placement guarantees rename stays on the same filesystem.
+    // tempfile creates with mode 0600 on Unix and inherits the protected Denki
+    // directory DACL on Windows, before any secret is written. Same-directory
+    // placement guarantees rename stays on the same filesystem.
     let mut temporary = tempfile::Builder::new()
         .prefix(".denki-")
         .tempfile_in(parent)?;
     // Some NAS filesystems override requested modes. Never write secrets until
     // the actual created file has been checked.
-    security::validate_file(temporary.as_file(), true)?;
+    security::prepare_file(temporary.path(), temporary.as_file(), true)?;
     write(temporary.as_file_mut())?;
     temporary.as_file().sync_all()?;
     temporary
