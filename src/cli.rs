@@ -335,6 +335,69 @@ pub enum LedAction {
     Off,
 }
 
+impl Command {
+    pub fn name(&self) -> &'static str {
+        match self {
+            Self::Scan { .. } => "scan",
+            Self::Info { .. } => "info",
+            Self::Doctor { .. } => "doctor",
+            Self::Identify { .. } => "identify",
+            Self::On { .. } => "on",
+            Self::Off { .. } => "off",
+            Self::Toggle { .. } => "toggle",
+            Self::Group { .. } => "group",
+            Self::Dim { .. } => "dim",
+            Self::ColorTemp { .. } => "color-temp",
+            Self::Color { .. } => "color",
+            Self::Rainbow { .. } => "rainbow",
+            Self::Energy { .. } => "energy",
+            Self::EnergyDaily { .. } => "energy-daily",
+            Self::EnergyMonthly { .. } => "energy-monthly",
+            Self::Specs { .. } => "specs",
+            Self::Presets { .. } => "presets",
+            Self::Effects { .. } => "effects",
+            Self::Effect { .. } => "effect",
+            Self::Schedules { .. } => "schedules",
+            Self::Led { .. } => "led",
+            Self::Clock { .. } => "clock",
+            Self::Rename { .. } => "rename",
+            Self::Restart { .. } => "restart",
+            Self::Outlets { .. } => "outlets",
+            Self::OutletRename { .. } => "outlet-rename",
+            Self::Alias { .. } => "alias",
+            Self::Unalias { .. } => "unalias",
+            Self::Aliases => "aliases",
+            Self::Completions { .. } => "completions",
+            Self::Login { .. } => "login",
+        }
+    }
+}
+
+#[derive(Subcommand, Debug)]
+pub enum EnergyCommand {
+    /// Poll read-only measurements; export with --format jsonl or csv
+    Watch {
+        #[arg(value_name = "DEVICE")]
+        host: String,
+        #[arg(long, short = 'o', value_parser = clap::value_parser!(u8).range(1..))]
+        outlet: Option<u8>,
+        /// Delay in seconds after each completed sample (no overlapping requests)
+        #[arg(long, default_value_t = 5, value_parser = clap::value_parser!(u64).range(1..=86400))]
+        interval: u64,
+        /// Stop after this many samples; omit to run until Ctrl-C
+        #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
+        count: Option<u64>,
+        #[arg(long, value_enum, default_value_t = WatchFormat::Table)]
+        format: WatchFormat,
+    },
+}
+#[derive(clap::ValueEnum, Debug, Clone, Copy, PartialEq)]
+pub enum WatchFormat {
+    Table,
+    Jsonl,
+    Csv,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -427,67 +490,4 @@ mod tests {
             );
         }
     }
-}
-
-impl Command {
-    pub fn name(&self) -> &'static str {
-        match self {
-            Self::Scan { .. } => "scan",
-            Self::Info { .. } => "info",
-            Self::Doctor { .. } => "doctor",
-            Self::Identify { .. } => "identify",
-            Self::On { .. } => "on",
-            Self::Off { .. } => "off",
-            Self::Toggle { .. } => "toggle",
-            Self::Group { .. } => "group",
-            Self::Dim { .. } => "dim",
-            Self::ColorTemp { .. } => "color-temp",
-            Self::Color { .. } => "color",
-            Self::Rainbow { .. } => "rainbow",
-            Self::Energy { .. } => "energy",
-            Self::EnergyDaily { .. } => "energy-daily",
-            Self::EnergyMonthly { .. } => "energy-monthly",
-            Self::Specs { .. } => "specs",
-            Self::Presets { .. } => "presets",
-            Self::Effects { .. } => "effects",
-            Self::Effect { .. } => "effect",
-            Self::Schedules { .. } => "schedules",
-            Self::Led { .. } => "led",
-            Self::Clock { .. } => "clock",
-            Self::Rename { .. } => "rename",
-            Self::Restart { .. } => "restart",
-            Self::Outlets { .. } => "outlets",
-            Self::OutletRename { .. } => "outlet-rename",
-            Self::Alias { .. } => "alias",
-            Self::Unalias { .. } => "unalias",
-            Self::Aliases => "aliases",
-            Self::Completions { .. } => "completions",
-            Self::Login { .. } => "login",
-        }
-    }
-}
-
-#[derive(Subcommand, Debug)]
-pub enum EnergyCommand {
-    /// Poll read-only measurements; export with --format jsonl or csv
-    Watch {
-        #[arg(value_name = "DEVICE")]
-        host: String,
-        #[arg(long, short = 'o', value_parser = clap::value_parser!(u8).range(1..))]
-        outlet: Option<u8>,
-        /// Delay in seconds after each completed sample (no overlapping requests)
-        #[arg(long, default_value_t = 5, value_parser = clap::value_parser!(u64).range(1..=86400))]
-        interval: u64,
-        /// Stop after this many samples; omit to run until Ctrl-C
-        #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
-        count: Option<u64>,
-        #[arg(long, value_enum, default_value_t = WatchFormat::Table)]
-        format: WatchFormat,
-    },
-}
-#[derive(clap::ValueEnum, Debug, Clone, Copy, PartialEq)]
-pub enum WatchFormat {
-    Table,
-    Jsonl,
-    Csv,
 }

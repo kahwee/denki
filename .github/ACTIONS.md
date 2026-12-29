@@ -58,7 +58,7 @@ regular files before extracting them as data. The inline validator is exercised
 by `python3 scripts/test_publish_workflow.py -v` in ordinary CI and tag verification.
 
 Only pinned external actions and workflow-defined validation/publication code run
-in the OIDC job. Cargo uses explicit Rust 1.100.1, a fresh `CARGO_HOME`, a working
+in the OIDC job. Cargo uses explicit Rust 1.101.0, a fresh `CARGO_HOME`, a working
 directory outside the extracted source and `--no-verify --locked --registry crates-io`.
 This prevents packaged build scripts, Cargo configuration and toolchain overrides
 from running with the publishing credential. OIDC is available throughout that
